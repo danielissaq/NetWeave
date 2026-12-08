@@ -1,0 +1,66 @@
+# NetWeave configuration
+# Location: ~/.config/netweave/config.toml (or set NETWEAVE_CONFIG=/path/to/file)
+# Every setting is optional. Values shown are the defaults.
+
+[general]
+# Where the database, evidence, reports and logs are kept.
+# data_dir = "~/.local/share/netweave"
+log_level = "INFO"
+# Public internet addresses are refused unless this is true.
+# Only enable it if you have written authorization for the targets.
+allow_public_targets = false
+
+[scan]
+nmap_path = "nmap"
+# quick, standard or full
+default_profile = "standard"
+# Per host Nmap timeout in seconds; the whole scan gets 30 seconds more.
+timeout_seconds = 900
+# Largest number of addresses a single scan may cover.
+max_targets = 256
+# Nmap OS fingerprinting needs root. Without root it is skipped with a warning.
+os_detection = false
+
+[ai]
+enabled = true
+ollama_url = "http://127.0.0.1:11434"
+# Scan data stays on this machine unless you explicitly allow a remote Ollama.
+allow_remote_ollama = false
+timeout_seconds = 120
+max_retries = 1
+temperature = 0.1
+max_output_tokens = 1024
+max_models_per_review = 5
+
+# The council. Models that are not installed are skipped.
+[[ai.council]]
+model = "qwen2.5-coder:7b"
+role = "Battle Mage"
+weight = 3
+
+[[ai.council]]
+model = "llama3.2"
+role = "Scout"
+weight = 2
+
+[[ai.council]]
+model = "mistral"
+role = "Duelist"
+weight = 2
+
+[dashboard]
+host = "127.0.0.1"
+port = 8765
+# Binding to anything other than loopback requires allow_remote = true.
+allow_remote = false
+# Extra Host header values to accept (for example a name in /etc/hosts).
+allowed_hosts = []
+
+[jobs]
+max_concurrent = 2
+max_queued = 20
+
+[limits]
+max_import_bytes = 52428800
+max_services_in_prompt = 150
+max_script_output_chars = 4000

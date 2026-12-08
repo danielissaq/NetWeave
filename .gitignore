@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Scan output and local data. Never commit real scan results or reports.
+netweave_*.json
+morsmordre_*.json
+payload_*
+*.nmap
+*.gnmap
+/scans/
+/reports/
+/data/
+*.db
+*.db-wal
+*.db-shm
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Local configuration and secrets
+config.toml
+.env
+.env.*
