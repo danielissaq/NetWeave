@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Job {{ job.id }}{% endblock %}
+{% block heading %}{{ job.kind.value | replace("_", " ") | capitalize }} job{% endblock %}
+{% block content %}
+<p><a class="link" href="/assessments/{{ job.assessment_id }}">← Back to {{ current.name if current else "assessment" }}</a></p>
+<section class="card job-card"{% if not job.status.is_terminal %} data-job="{{ job.id }}" data-reload-on-finish{% endif %} aria-live="polite">
+  <div class="job-head">
+    <span class="mono">{{ job.id }}</span>
+    {{ ui.status(job.status.value) }}
+    <span class="muted" data-progress>{% if not job.status.is_terminal %}{{ job.progress or "Waiting for progress..." }}{% endif %}</span>
+    {% if not job.status.is_terminal %}<span class="spinner" aria-hidden="true"></span>{% endif %}
+  </div>
+  {% if job.error %}<div class="alert alert-error" role="alert">{{ job.error }}</div>{% endif %}
+  <dl class="details">
+    <dt>Created</dt><dd>{{ job.created_at | dt }}</dd>
+    <dt>Started</dt><dd>{{ job.started_at | dt or "not yet" }}</dd>
+    <dt>Finished</dt><dd>{{ job.finished_at | dt or "not yet" }}</dd>
+    {% if job.status.is_terminal and job.duration_seconds is not none %}<dt>Duration</dt><dd>{{ "%.1f" | format(job.duration_seconds) }} s</dd>{% endif %}
+    <dt>Attempts</dt><dd>{{ job.attempt }} of {{ job.max_attempts }}</dd>
+    <dt>Parameters</dt><dd><pre>{{ job.params | tojson_pretty }}</pre></dd>
+    {% if job.result %}<dt>Result</dt><dd><pre>{{ job.result | tojson_pretty }}</pre></dd>{% endif %}
+  </dl>
+  {% if not job.status.is_terminal %}
+  <form method="post" action="/jobs/{{ job.id }}/cancel">
+    {{ ui.csrf_input(csrf) }}
+    <button class="btn btn-danger" type="submit" data-busy="Cancelling...">Cancel job</button>
+    <span class="help">A cancelled scan keeps every host Nmap had finished.</span>
+  </form>
+  {% else %}
+  <div class="next-steps">
+    {% if job.kind.value in ("scan", "import") and job.status.value in ("succeeded", "partial", "cancelled") %}
+      <a class="btn" href="/findings?assessment={{ job.assessment_id }}">View findings</a>
+      <a class="btn btn-ghost" href="/targets?assessment={{ job.assessment_id }}">View targets</a>
+    {% elif job.kind.value == "report" and job.result.report_id is defined %}
+      <a class="btn" href="/reports/{{ job.result.report_id }}/view" target="_blank" rel="noopener">Open report</a>
+      <a class="btn btn-ghost" href="/reports/{{ job.result.report_id }}/download">Download</a>
+    {% elif job.kind.value == "ai_review" %}
+      <a class="btn" href="/council?assessment={{ job.assessment_id }}">View council review</a>
+    {% elif job.kind.value == "analyze" %}
+      <a class="btn" href="/findings?assessment={{ job.assessment_id }}">View findings</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section aria-labelledby="events-h">
+  <h2 id="events-h" class="section-title">Execution history</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Time</th><th scope="col">Level</th><th scope="col">Message</th></tr></thead>
+    <tbody>
+    {% for e in events %}
+      <tr><td class="mono small">{{ e.ts | dt }}</td><td><span class="level-{{ e.level }}">{{ e.level }}</span></td><td>{{ e.message | redact }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

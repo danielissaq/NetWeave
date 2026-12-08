@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Targets{% endblock %}
+{% block heading %}Target inventory{% endblock %}
+{% block content %}
+{% if not current %}{{ ui.no_assessment() }}
+{% elif not hosts %}
+  {{ ui.empty("No targets discovered", "Targets appear here after a scan or an Nmap XML import.", "/assessments/" ~ current.id, "Scan or import") }}
+{% else %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Address</th><th scope="col">Hostname</th><th scope="col">Operating system</th><th scope="col" class="num">Services</th><th scope="col">Findings</th><th scope="col">Last seen</th></tr></thead>
+  <tbody>
+  {% for h in hosts %}
+  {% set f = findings_per_host.get(h.id) %}
+    <tr>
+      <td class="mono"><a href="/services?assessment={{ current.id }}&amp;q={{ h.address | urlquote }}">{{ h.address }}</a></td>
+      <td>{{ h.hostname or "" }}</td>
+      <td>
+        {{ h.os_family }}{% if h.os_name %} <span class="muted">{{ h.os_name }}</span>{% endif %}
+        <div class="small muted">
+          {% if h.os_source == "nmap" %}Nmap fingerprint, {{ h.os_accuracy }}% accuracy
+          {% elif h.os_source == "heuristic" %}Estimated from services, {{ h.os_accuracy }}% confidence
+          {% else %}Not determined{% endif %}
+        </div>
+      </td>
+      <td class="num">{{ per_host.get(h.id, []) | length }}</td>
+      <td>{% if f %}{{ ui.severity(f.worst) }} {{ f.count }}{% else %}<span class="muted">none</span>{% endif %}</td>
+      <td>{{ h.last_seen | dt }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

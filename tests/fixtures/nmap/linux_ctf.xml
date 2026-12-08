@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<!-- Synthetic lab fixture in real Nmap 7.94 format. Addresses are private lab addresses. -->
+<nmaprun scanner="nmap" args="nmap -sV -sC -O -Pn --open --reason --top-ports 1000 -oX scan.xml 10.10.11.23" start="1796740000" startstr="Tue Dec  8 15:46:40 2026" version="7.94SVN" xmloutputversion="1.05">
+<scaninfo type="syn" protocol="tcp" numservices="1000" services="1,3-4,6-7"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<hosthint><status state="up" reason="unknown-response" reason_ttl="0"/>
+<address addr="10.10.11.23" addrtype="ipv4"/>
+<hostnames>
+</hostnames>
+</hosthint>
+<host starttime="1796740001" endtime="1796740062"><status state="up" reason="user-set" reason_ttl="0"/>
+<address addr="10.10.11.23" addrtype="ipv4"/>
+<hostnames>
+<hostname name="lantern.thm" type="user"/>
+</hostnames>
+<ports><extraports state="closed" count="995">
+<extrareasons reason="reset" count="995" proto="tcp" ports="1,3-4,6-7"/>
+</extraports>
+<port protocol="tcp" portid="21"><state state="open" reason="syn-ack" reason_ttl="63"/><service name="ftp" product="vsftpd" version="3.0.3" ostype="Unix" method="probed" conf="10"><cpe>cpe:/a:vsftpd:vsftpd:3.0.3</cpe></service><script id="ftp-anon" output="Anonymous FTP login allowed (FTP code 230)&#xa;-rw-r&#45;&#45;r&#45;&#45;    1 0        0             418 Nov 30 09:12 note.txt&#xa;drwxrwxrwx    2 0        0            4096 Nov 30 09:12 uploads [NSE: writeable]"/><script id="ftp-syst" output="&#xa;  STAT: &#xa;FTP server status:&#xa;     Connected to ::ffff:10.10.14.7&#xa;     Logged in as ftp&#xa;     TYPE: ASCII&#xa;End of status"/></port>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack" reason_ttl="63"/><service name="ssh" product="OpenSSH" version="8.2p1 Ubuntu 4ubuntu0.5" extrainfo="Ubuntu Linux; protocol 2.0" ostype="Linux" method="probed" conf="10"><cpe>cpe:/a:openbsd:openssh:8.2p1</cpe><cpe>cpe:/o:linux:linux_kernel</cpe></service><script id="ssh-hostkey" output="&#xa;  3072 aa:bb:cc:dd:ee:ff:00:11:22:33:44:55:66:77:88:99 (RSA)&#xa;  256 11:22:33:44:55:66:77:88:99:aa:bb:cc:dd:ee:ff:00 (ED25519)"/></port>
+<port protocol="tcp" portid="80"><state state="open" reason="syn-ack" reason_ttl="63"/><service name="http" product="Apache httpd" version="2.4.41" extrainfo="(Ubuntu)" method="probed" conf="10"><cpe>cpe:/a:apache:http_server:2.4.41</cpe></service><script id="http-title" output="Lantern Login"><elem key="title">Lantern Login</elem></script><script id="http-server-header" output="Apache/2.4.41 (Ubuntu)"/><script id="http-robots.txt" output="1 disallowed entry &#xa;/backup?password=hunter2"/></port>
+<port protocol="tcp" portid="6379"><state state="open" reason="syn-ack" reason_ttl="63"/><service name="redis" product="Redis key-value store" version="5.0.7" method="probed" conf="10"><cpe>cpe:/a:redislabs:redis:5.0.7</cpe></service></port>
+<port protocol="tcp" portid="8443"><state state="open" reason="syn-ack" reason_ttl="63"/><service name="http" product="nginx" version="1.18.0" tunnel="ssl" method="probed" conf="10"><cpe>cpe:/a:igor_sysoev:nginx:1.18.0</cpe></service><script id="http-title" output="Lantern Admin"/></port>
+<port protocol="tcp" portid="111"><state state="closed" reason="reset" reason_ttl="63"/><service name="rpcbind" method="table" conf="3"/></port>
+</ports>
+<os><portused state="open" proto="tcp" portid="21"/>
+<portused state="closed" proto="tcp" portid="1"/>
+<osmatch name="Linux 4.15 - 5.8" accuracy="95" line="69748">
+<osclass type="general purpose" vendor="Linux" osfamily="Linux" osgen="4.X" accuracy="95"><cpe>cpe:/o:linux:linux_kernel:4</cpe></osclass>
+<osclass type="general purpose" vendor="Linux" osfamily="Linux" osgen="5.X" accuracy="95"><cpe>cpe:/o:linux:linux_kernel:5</cpe></osclass>
+</osmatch>
+<osmatch name="Linux 5.0 - 5.5" accuracy="93" line="70104">
+<osclass type="general purpose" vendor="Linux" osfamily="Linux" osgen="5.X" accuracy="93"><cpe>cpe:/o:linux:linux_kernel:5</cpe></osclass>
+</osmatch>
+</os>
+<uptime seconds="1204" lastboot="Tue Dec  8 15:26:58 2026"/>
+<times srtt="40312" rttvar="1201" to="100000"/>
+</host>
+<runstats><finished time="1796740062" timestr="Tue Dec  8 15:47:42 2026" summary="Nmap done at Tue Dec  8 15:47:42 2026; 1 IP address (1 host up) scanned in 62.05 seconds" elapsed="62.05" exit="success"/><hosts up="1" down="0" total="1"/>
+</runstats>
+</nmaprun>

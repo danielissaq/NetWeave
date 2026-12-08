@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<!DOCTYPE nmaprun [
+ <!ENTITY a "aaaaaaaaaa">
+ <!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">
+ <!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">
+]>
+<nmaprun scanner="nmap" version="7.94"><host><status state="up"/><address addr="10.10.11.5" addrtype="ipv4"/><hostnames><hostname name="&c;" type="user"/></hostnames></host></nmaprun>

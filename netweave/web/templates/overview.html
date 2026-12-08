@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Overview{% endblock %}
+{% block heading %}Overview{% endblock %}
+{% block content %}
+<section aria-labelledby="engines-h">
+  <h2 id="engines-h" class="section-title">Engines</h2>
+  <div class="engine-grid">
+    {% for name, key, role, description in engines %}
+    {% set state = engine_states.get(key, ("ok", "")) %}
+    <a class="engine engine-{{ key }}" href="/health">
+      <span class="engine-name">{{ name }}</span>
+      <span class="engine-role">{{ role }}</span>
+      <span class="engine-state">{{ ui.health(state[0]) }}</span>
+      <span class="engine-desc">{{ description }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if not current %}
+  {{ ui.no_assessment() }}
+{% else %}
+<section aria-labelledby="current-h">
+  <div class="section-head">
+    <h2 id="current-h" class="section-title">{{ current.name }}</h2>
+    <a class="btn btn-ghost" href="/assessments/{{ current.id }}">Open assessment</a>
+  </div>
+  <p class="muted">Scope <span class="mono">{{ current.scope | join(", ") }}</span> · updated {{ current.updated_at | dt }}</p>
+
+  <div class="stats">
+    <a class="stat" href="/targets?assessment={{ current.id }}"><b>{{ counts.hosts }}</b><span>targets</span></a>
+    <a class="stat" href="/services?assessment={{ current.id }}"><b>{{ counts.services }}</b><span>services</span></a>
+    <a class="stat" href="/findings?assessment={{ current.id }}"><b>{{ counts.findings }}</b><span>findings</span></a>
+    <a class="stat" href="/evidence?assessment={{ current.id }}"><b>{{ counts.evidence }}</b><span>evidence items</span></a>
+    <a class="stat" href="/council?assessment={{ current.id }}"><b>{{ counts.ai_reviews }}</b><span>AI reviews</span></a>
+    <a class="stat" href="/reports?assessment={{ current.id }}"><b>{{ counts.reports }}</b><span>reports</span></a>
+  </div>
+
+  {% if counts.hosts == 0 %}
+    {{ ui.empty("No targets yet", "Run a scan or import a saved Nmap XML file from the assessment page.", "/assessments/" ~ current.id, "Scan or import") }}
+  {% else %}
+  <div class="two-col">
+    <div class="card">
+      <h3>Findings by severity</h3>
+      {% if counts.findings == 0 %}
+        <p class="muted">No rule matched the collected evidence. That is not proof the target is secure.</p>
+      {% else %}
+      <svg class="sev-chart" viewBox="0 0 320 {{ severities | length * 30 }}" role="img" aria-label="Findings by severity">
+        {% for sev in severities %}
+        {% set n = by_severity[sev] %}
+        {% set w = (n / max_count * 200) if max_count else 0 %}
+        <text x="0" y="{{ loop.index0 * 30 + 19 }}" class="chart-label">{{ sev }}</text>
+        <rect x="76" y="{{ loop.index0 * 30 + 6 }}" width="{{ w if n == 0 else [w, 4] | max }}" height="18" rx="3" class="bar bar-{{ sev }}"></rect>
+        <text x="{{ 84 + w }}" y="{{ loop.index0 * 30 + 19 }}" class="chart-value">{{ n }}</text>
+        {% endfor %}
+      </svg>
+      {% endif %}
+    </div>
+    <div class="card">
+      <h3>Most important findings</h3>
+      {% if top_findings %}
+      <ul class="list">
+        {% for f in top_findings %}
+        <li>{{ ui.severity(f.severity.value) }} <a href="/findings/{{ f.id }}">{{ f.title }}</a></li>
+        {% endfor %}
+      </ul>
+      <a class="link" href="/findings?assessment={{ current.id }}">All findings</a>
+      {% else %}
+      <p class="muted">Nothing to show yet.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<section aria-labelledby="jobs-h">
+  <h2 id="jobs-h" class="section-title">Recent jobs</h2>
+  {% if recent_jobs %}{{ ui.jobs_table(recent_jobs) }}{% else %}<p class="muted">No jobs have run yet.</p>{% endif %}
+</section>
+{% endblock %}

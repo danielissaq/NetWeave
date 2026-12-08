@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}AI Council{% endblock %}
+{% block heading %}AI Council{% endblock %}
+{% block content %}
+<p class="lead">Local models reviewing your evidence through Ollama. They never run commands; every answer is checked against the collected evidence and rejected if it cites anything that does not exist.</p>
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+
+<div class="two-col">
+  <section class="card" aria-labelledby="status-h">
+    <h2 id="status-h" class="card-title"><span class="tag tag-gold">Gold</span> Model availability</h2>
+    {% if not gold.enabled %}
+      <div class="alert alert-warn">The AI council is disabled in the configuration (<code>ai.enabled = false</code>).</div>
+    {% elif not gold.reachable %}
+      <div class="alert alert-warn"><b>{{ gold.detail }}.</b> Start it with <code>ollama serve</code>. Everything else in NetWeave keeps working.</div>
+    {% else %}
+      <p class="muted">Ollama {{ gold.version }} · {{ gold.models | length }} model{{ "s" if gold.models | length != 1 }} installed</p>
+    {% endif %}
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Role</th><th scope="col">Model</th><th scope="col" class="num">Weight</th><th scope="col">Installed</th></tr></thead>
+      <tbody>
+      {% for m, ok in gold.council %}
+        <tr><td class="nowrap">{{ m.role }}</td><td class="mono nowrap">{{ m.model }}</td><td class="num">{{ m.weight }}</td>
+        <td>{% if ok %}{{ ui.health("ok") }}{% else %}<span class="muted">no</span> <code class="nowrap">ollama pull {{ m.model }}</code>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="run-h">
+    <h2 id="run-h" class="card-title">Ask the council</h2>
+    {% if not current %}
+      <p class="muted">Create an assessment first.</p>
+    {% elif not gold.reachable %}
+      <p class="muted">Unavailable until Ollama is reachable.</p>
+    {% elif not has_targets %}
+      <p class="muted">Unavailable until the assessment has at least one target.</p>
+    {% elif not gold.models %}
+      <p class="muted">No models are installed. Run <code>ollama pull llama3.2</code> or another model.</p>
+    {% else %}
+    <form method="post" action="/assessments/{{ current.id }}/council" class="form">
+      {{ ui.csrf_input(csrf) }}
+      <fieldset>
+        <legend>Models</legend>
+        {% for m in gold.models %}
+        <label class="check"><input type="checkbox" name="models" value="{{ m.name }}"{% if m.name in council_models or m.name.split(':')[0] in council_models %} checked{% endif %}> <span class="mono">{{ m.name }}</span> <span class="muted small">{{ m.family }} {{ m.parameter_size }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <p class="help">Each model reviews independently. Large models can take minutes.</p>
+      <button class="btn" type="submit" data-busy="Convening...">Start review</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+
+{% if current %}
+<section aria-labelledby="latest-h">
+  <h2 id="latest-h" class="section-title">Latest review</h2>
+  {% if not reviews %}
+    <p class="muted">No reviews for this assessment yet.</p>
+  {% else %}
+  <div class="ai-banner" role="note"><b>AI generated content.</b> Advisory only. It may be wrong even when it passed validation. Verify every statement manually.</div>
+  {% if consensus %}
+  <h3>Model comparison</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">NetWeave severity</th><th scope="col">Council suggests</th><th scope="col">Weighted agreement</th><th scope="col">Agree</th><th scope="col">Disagree</th></tr></thead>
+    <tbody>
+    {% for fid, c in consensus | dictsort %}
+    {% set f = findings.get(fid) %}
+      <tr>
+        <td>{% if f %}<a href="/findings/{{ fid }}">{{ f.title }}</a>{% else %}<span class="mono">{{ fid }}</span>{% endif %}</td>
+        <td>{% if f %}{{ ui.severity(f.severity.value) }}{% endif %}</td>
+        <td>{% if c.suggested_severity %}{{ ui.severity(c.suggested_severity.value) }}{% endif %}</td>
+        <td>{{ (c.agreement * 100) | round | int if c.agreement is not none else "n/a" }}%</td>
+        <td class="small mono">{{ c.models_agree | join(", ") }}</td>
+        <td class="small mono">{{ c.models_disagree | join(", ") }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+  {% for r in reviews %}
+  <article class="card review">
+    <header class="review-head">
+      <h3>{{ r.model }}</h3>
+      <span class="muted">{{ r.role }} · weight {{ r.weight }} · {{ r.model_family }}</span>
+      {% if r.status.value == "valid" %}<span class="pill status-succeeded">valid</span>{% elif r.status.value == "invalid" %}<span class="pill status-partial">rejected</span>{% else %}<span class="pill status-failed">error</span>{% endif %}
+    </header>
+    <p class="small muted mono">digest {{ r.model_digest or "unknown" }} · {{ r.latency_ms }} ms · prompt {{ r.prompt_sha256[:12] }} · {% if r.evidence_id %}<a href="/evidence/{{ r.evidence_id }}">raw exchange</a>{% endif %}</p>
+    {% if r.output %}
+      <p>{{ r.output.summary | redact }}</p>
+      {% if r.output.hypotheses %}
+      <h4>Hypotheses to verify</h4>
+      <ul class="list">
+      {% for h in r.output.hypotheses %}
+        <li><b>{{ h.title | redact }}</b>: {{ h.rationale | redact }}<div class="small">Verify: {{ h.verification | redact }}</div><div class="small muted mono">cites {{ h.references | join(", ") }}</div></li>
+      {% endfor %}
+      </ul>
+      {% endif %}
+    {% else %}
+      <p class="muted">Rejected: {{ r.error }}</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+  {% endif %}
+
+  {% if history %}
+  <h2 class="section-title">Review history</h2>
+  {{ ui.jobs_table(history) }}
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

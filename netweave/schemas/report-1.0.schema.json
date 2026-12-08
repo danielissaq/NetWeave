@@ -1,0 +1,852 @@
+{
+  "$defs": {
+    "Basis": {
+      "description": "How strongly a finding is grounded in evidence.",
+      "enum": [
+        "observed",
+        "inferred",
+        "hypothesis"
+      ],
+      "title": "Basis",
+      "type": "string"
+    },
+    "FindingOpinion": {
+      "additionalProperties": false,
+      "properties": {
+        "agrees": {
+          "title": "Agrees",
+          "type": "boolean"
+        },
+        "commentary": {
+          "maxLength": 800,
+          "title": "Commentary",
+          "type": "string"
+        },
+        "finding_id": {
+          "maxLength": 40,
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "suggested_severity": {
+          "$ref": "#/$defs/Severity"
+        }
+      },
+      "required": [
+        "finding_id",
+        "agrees",
+        "suggested_severity",
+        "commentary"
+      ],
+      "title": "FindingOpinion",
+      "type": "object"
+    },
+    "Hypothesis": {
+      "additionalProperties": false,
+      "properties": {
+        "rationale": {
+          "maxLength": 800,
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "references": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "References",
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        },
+        "verification": {
+          "maxLength": 800,
+          "minLength": 1,
+          "title": "Verification",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "rationale",
+        "references",
+        "verification"
+      ],
+      "title": "Hypothesis",
+      "type": "object"
+    },
+    "ReportAICouncil": {
+      "additionalProperties": false,
+      "properties": {
+        "attribution": {
+          "title": "Attribution",
+          "type": "string"
+        },
+        "consensus": {
+          "items": {
+            "$ref": "#/$defs/ReportConsensus"
+          },
+          "title": "Consensus",
+          "type": "array"
+        },
+        "included": {
+          "title": "Included",
+          "type": "boolean"
+        },
+        "reviews": {
+          "items": {
+            "$ref": "#/$defs/ReportReview"
+          },
+          "title": "Reviews",
+          "type": "array"
+        }
+      },
+      "required": [
+        "included",
+        "attribution",
+        "reviews",
+        "consensus"
+      ],
+      "title": "ReportAICouncil",
+      "type": "object"
+    },
+    "ReportAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "scope": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Scope",
+          "type": "array"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "scope",
+        "created_at",
+        "updated_at"
+      ],
+      "title": "ReportAssessment",
+      "type": "object"
+    },
+    "ReportConsensus": {
+      "additionalProperties": false,
+      "properties": {
+        "agreement": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Agreement"
+        },
+        "finding_id": {
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "models_agree": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Models Agree",
+          "type": "array"
+        },
+        "models_disagree": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Models Disagree",
+          "type": "array"
+        },
+        "reviewers": {
+          "title": "Reviewers",
+          "type": "integer"
+        },
+        "suggested_severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "finding_id",
+        "reviewers",
+        "agreement",
+        "suggested_severity",
+        "models_agree",
+        "models_disagree"
+      ],
+      "title": "ReportConsensus",
+      "type": "object"
+    },
+    "ReportEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "job_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Job Id"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "kind",
+        "description",
+        "sha256",
+        "size",
+        "created_at",
+        "job_id"
+      ],
+      "title": "ReportEvidence",
+      "type": "object"
+    },
+    "ReportFinding": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "title": "Address",
+          "type": "string"
+        },
+        "basis": {
+          "$ref": "#/$defs/Basis"
+        },
+        "confidence": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "integer"
+        },
+        "confidence_label": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Confidence Label",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "false_positives": {
+          "title": "False Positives",
+          "type": "string"
+        },
+        "finding_id": {
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "host_id": {
+          "title": "Host Id",
+          "type": "string"
+        },
+        "mitre": {
+          "items": {
+            "$ref": "#/$defs/ReportMitre"
+          },
+          "title": "Mitre",
+          "type": "array"
+        },
+        "port": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Port"
+        },
+        "protocol": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Protocol"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "remediation": {
+          "title": "Remediation",
+          "type": "string"
+        },
+        "risk_score": {
+          "title": "Risk Score",
+          "type": "number"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "service_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Service Id"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "verification": {
+          "title": "Verification",
+          "type": "string"
+        }
+      },
+      "required": [
+        "finding_id",
+        "rule_id",
+        "title",
+        "severity",
+        "confidence",
+        "confidence_label",
+        "basis",
+        "risk_score",
+        "host_id",
+        "address",
+        "service_id",
+        "port",
+        "protocol",
+        "summary",
+        "rationale",
+        "remediation",
+        "verification",
+        "false_positives",
+        "mitre",
+        "evidence_ids"
+      ],
+      "title": "ReportFinding",
+      "type": "object"
+    },
+    "ReportMitre": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "technique_id": {
+          "title": "Technique Id",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "technique_id",
+        "name",
+        "url"
+      ],
+      "title": "ReportMitre",
+      "type": "object"
+    },
+    "ReportReview": {
+      "additionalProperties": false,
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "error": {
+          "title": "Error",
+          "type": "string"
+        },
+        "evidence_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Evidence Id"
+        },
+        "finding_opinions": {
+          "items": {
+            "$ref": "#/$defs/FindingOpinion"
+          },
+          "title": "Finding Opinions",
+          "type": "array"
+        },
+        "hypotheses": {
+          "items": {
+            "$ref": "#/$defs/Hypothesis"
+          },
+          "title": "Hypotheses",
+          "type": "array"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "model_digest": {
+          "title": "Model Digest",
+          "type": "string"
+        },
+        "model_family": {
+          "title": "Model Family",
+          "type": "string"
+        },
+        "prompt_sha256": {
+          "title": "Prompt Sha256",
+          "type": "string"
+        },
+        "review_id": {
+          "title": "Review Id",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ReviewStatus"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "weight": {
+          "title": "Weight",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "review_id",
+        "model",
+        "model_family",
+        "model_digest",
+        "role",
+        "weight",
+        "status",
+        "created_at",
+        "latency_ms",
+        "prompt_sha256",
+        "evidence_id",
+        "error",
+        "summary",
+        "finding_opinions",
+        "hypotheses"
+      ],
+      "title": "ReportReview",
+      "type": "object"
+    },
+    "ReportService": {
+      "additionalProperties": false,
+      "properties": {
+        "cpes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Cpes",
+          "type": "array"
+        },
+        "evidence_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Evidence Id"
+        },
+        "extrainfo": {
+          "title": "Extrainfo",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "port": {
+          "title": "Port",
+          "type": "integer"
+        },
+        "product": {
+          "title": "Product",
+          "type": "string"
+        },
+        "protocol": {
+          "title": "Protocol",
+          "type": "string"
+        },
+        "scripts": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Scripts",
+          "type": "object"
+        },
+        "service_id": {
+          "title": "Service Id",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "tls": {
+          "title": "Tls",
+          "type": "boolean"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "service_id",
+        "port",
+        "protocol",
+        "state",
+        "name",
+        "product",
+        "version",
+        "extrainfo",
+        "tls",
+        "cpes",
+        "scripts",
+        "evidence_id"
+      ],
+      "title": "ReportService",
+      "type": "object"
+    },
+    "ReportSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "ai_reviews": {
+          "title": "Ai Reviews",
+          "type": "integer"
+        },
+        "evidence_items": {
+          "title": "Evidence Items",
+          "type": "integer"
+        },
+        "findings": {
+          "title": "Findings",
+          "type": "integer"
+        },
+        "findings_by_severity": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Severity"
+          },
+          "title": "Findings By Severity",
+          "type": "object"
+        },
+        "highest_severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hosts": {
+          "title": "Hosts",
+          "type": "integer"
+        },
+        "services": {
+          "title": "Services",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hosts",
+        "services",
+        "findings",
+        "findings_by_severity",
+        "highest_severity",
+        "evidence_items",
+        "ai_reviews"
+      ],
+      "title": "ReportSummary",
+      "type": "object"
+    },
+    "ReportTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "title": "Address",
+          "type": "string"
+        },
+        "first_seen": {
+          "format": "date-time",
+          "title": "First Seen",
+          "type": "string"
+        },
+        "host_id": {
+          "title": "Host Id",
+          "type": "string"
+        },
+        "hostname": {
+          "title": "Hostname",
+          "type": "string"
+        },
+        "last_seen": {
+          "format": "date-time",
+          "title": "Last Seen",
+          "type": "string"
+        },
+        "os_accuracy": {
+          "title": "Os Accuracy",
+          "type": "integer"
+        },
+        "os_family": {
+          "title": "Os Family",
+          "type": "string"
+        },
+        "os_name": {
+          "title": "Os Name",
+          "type": "string"
+        },
+        "os_source": {
+          "title": "Os Source",
+          "type": "string"
+        },
+        "services": {
+          "items": {
+            "$ref": "#/$defs/ReportService"
+          },
+          "title": "Services",
+          "type": "array"
+        }
+      },
+      "required": [
+        "host_id",
+        "address",
+        "hostname",
+        "os_family",
+        "os_name",
+        "os_accuracy",
+        "os_source",
+        "first_seen",
+        "last_seen",
+        "services"
+      ],
+      "title": "ReportTarget",
+      "type": "object"
+    },
+    "ReportTool": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "NetWeave",
+          "default": "NetWeave",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "title": "ReportTool",
+      "type": "object"
+    },
+    "ReviewStatus": {
+      "enum": [
+        "valid",
+        "invalid",
+        "error"
+      ],
+      "title": "ReviewStatus",
+      "type": "string"
+    },
+    "Severity": {
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    }
+  },
+  "$id": "https://github.com/danielissaq/NetWeave/schemas/report-1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "ai_council": {
+      "$ref": "#/$defs/ReportAICouncil"
+    },
+    "assessment": {
+      "$ref": "#/$defs/ReportAssessment"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/ReportEvidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/ReportFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "report_type": {
+      "const": "netweave.assessment",
+      "default": "netweave.assessment",
+      "title": "Report Type",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/ReportSummary"
+    },
+    "targets": {
+      "items": {
+        "$ref": "#/$defs/ReportTarget"
+      },
+      "title": "Targets",
+      "type": "array"
+    },
+    "tool": {
+      "$ref": "#/$defs/ReportTool"
+    }
+  },
+  "required": [
+    "generated_at",
+    "tool",
+    "assessment",
+    "summary",
+    "targets",
+    "findings",
+    "ai_council",
+    "evidence",
+    "notes"
+  ],
+  "title": "Report",
+  "type": "object"
+}

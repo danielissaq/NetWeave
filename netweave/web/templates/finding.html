@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ finding.title }}{% endblock %}
+{% block heading %}{{ finding.title }}{% endblock %}
+{% block content %}
+<p><a class="link" href="/findings?assessment={{ current.id }}">← All findings</a></p>
+<div class="finding-head">
+  {{ ui.severity(finding.severity.value) }} {{ ui.basis(finding.basis.value) }}
+  <span>confidence {{ finding.confidence }}% ({{ finding.confidence | confidence_label }})</span>
+  <span class="muted">risk score {{ risk }} / 10</span>
+</div>
+<p class="lead">{{ finding.summary }}</p>
+
+<div class="two-col wide-left">
+  <section class="card">
+    <dl class="details">
+      <dt>Target</dt><dd class="mono">{{ host.address }}{% if service %}:{{ service.port }}/{{ service.protocol }} ({{ service.name }}){% endif %}{% if host.hostname %} · {{ host.hostname }}{% endif %}</dd>
+      <dt>Why it matters</dt><dd>{{ finding.rationale }}</dd>
+      <dt>Remediation</dt><dd>{{ finding.remediation }}</dd>
+      <dt>Manual verification</dt><dd>{{ finding.verification }}</dd>
+      <dt>False positives</dt><dd>{{ finding.false_positives }}</dd>
+      {% if finding.mitre %}
+      <dt>MITRE ATT&amp;CK</dt>
+      <dd>{% for m in finding.mitre %}<a href="{{ m.url }}" rel="noreferrer noopener" target="_blank">{{ m.technique_id }}</a> {{ m.name }}{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>
+      {% endif %}
+      <dt>Rule</dt><dd class="mono">{{ finding.rule_id }}</dd>
+      <dt>Finding id</dt><dd class="mono">{{ finding.id }}</dd>
+    </dl>
+  </section>
+  <aside>
+    <section class="card">
+      <h3 class="card-title">Evidence</h3>
+      {% if evidence %}
+      <ul class="list">
+        {% for e in evidence %}<li><a class="mono" href="/evidence/{{ e.id }}">{{ e.id }}</a><div class="small muted">{{ e.description }}</div></li>{% endfor %}
+      </ul>
+      {% else %}<p class="muted">No evidence file is linked to this finding.</p>{% endif %}
+    </section>
+    <section class="card ai-card">
+      <h3 class="card-title"><span class="tag tag-gold">Gold</span> AI council opinions</h3>
+      {% if opinions %}
+        <p class="small ai-label">AI generated. Verify before acting.</p>
+        {% for review, op in opinions %}
+        <div class="opinion">
+          <b>{{ review.model }}</b> <span class="muted">({{ review.role }})</span>
+          {% if op.agrees %}<span class="pill status-succeeded">agrees</span>{% else %}<span class="pill status-failed">disagrees</span>{% endif %}
+          suggests {{ ui.severity(op.suggested_severity) }}
+          <p>{{ op.commentary | redact }}</p>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="muted">No council review covers this finding yet. <a class="link" href="/council?assessment={{ current.id }}">Ask the council</a></p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

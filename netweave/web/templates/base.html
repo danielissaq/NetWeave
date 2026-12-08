@@ -1,0 +1,50 @@
+{% import "_macros.html" as ui %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>{% block title %}NetWeave{% endblock %} · NetWeave</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <nav class="sidebar" aria-label="Main">
+    <a class="brand" href="/">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26V6l12 14V6m0 20V12l12 14V6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>NetWeave</span>
+    </a>
+    <ul>
+      {% for key, label, href in nav %}
+      <li><a href="{{ href }}{% if current and key not in ('assessments', 'health', 'settings', 'overview') %}?assessment={{ current.id | urlquote }}{% endif %}"{% if active == key %} aria-current="page"{% endif %}>{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+    <p class="sidebar-foot">v{{ version }} · local only<br>Authorized targets only</p>
+  </nav>
+  <div class="content">
+    <header class="topbar">
+      <h1>{% block heading %}{% endblock %}</h1>
+      {% if assessments %}
+      <form class="picker" method="get" action="{{ request.url.path }}">
+        <label for="assessment-picker">Assessment</label>
+        <select id="assessment-picker" name="assessment" data-autosubmit>
+          {% for a in assessments %}
+          <option value="{{ a.id }}"{% if current and current.id == a.id %} selected{% endif %}>{{ a.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-small btn-ghost js-hide">Open</button>
+      </form>
+      {% endif %}
+    </header>
+    <main id="main" tabindex="-1">
+      {% if notice %}<div class="alert alert-info" role="status">{{ notice }}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+</body>
+</html>

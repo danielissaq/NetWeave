@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block content %}
+{% if not current %}{{ ui.no_assessment() }}
+{% else %}
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+<div class="two-col wide-left">
+  <section aria-labelledby="list-h">
+    <h2 id="list-h" class="section-title">Generated reports</h2>
+    {% if records %}
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Report</th><th scope="col">Format</th><th scope="col">Created</th><th scope="col" class="num">Size</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+      {% for r in records %}
+        <tr>
+          <td class="mono">{{ r.id }}<div class="small muted">sha256 {{ r.sha256[:16] }}… · schema {{ r.schema_version }}</div></td>
+          <td>{{ r.format.value | upper }}</td>
+          <td>{{ r.created_at | dt }}</td>
+          <td class="num">{{ r.size | bytes }}</td>
+          <td class="actions"><a class="link" href="/reports/{{ r.id }}/view" target="_blank" rel="noopener">Open</a> <a class="link" href="/reports/{{ r.id }}/download">Download</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}<p class="muted">No reports yet. Generate one with the form.</p>{% endif %}
+  </section>
+  <section class="card" aria-labelledby="gen-h">
+    <h2 id="gen-h" class="card-title">Generate a report</h2>
+    <form method="post" action="/assessments/{{ current.id }}/reports" class="form">
+      {{ ui.csrf_input(csrf) }}
+      <fieldset>
+        <legend>Format</legend>
+        <label class="check"><input type="radio" name="format" value="html" checked> HTML <span class="muted small">for people, printable</span></label>
+        <label class="check"><input type="radio" name="format" value="json"> JSON <span class="muted small">for tools, schema {{ "1.0" }}</span></label>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="include_ai" value="1"{% if has_reviews %} checked{% else %} disabled{% endif %}> Include AI council content{% if not has_reviews %} <span class="muted small">(no reviews yet)</span>{% endif %}</label>
+      <p class="help">Reports include assessment metadata, targets, services, findings with evidence references and MITRE ATT&amp;CK links. Credentials and tokens are redacted.</p>
+      <button class="btn" type="submit" data-busy="Generating...">Generate</button>
+    </form>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

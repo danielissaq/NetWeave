@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Assessments{% endblock %}
+{% block heading %}Assessments{% endblock %}
+{% block content %}
+<div class="two-col wide-left">
+  <section aria-labelledby="history-h">
+    <h2 id="history-h" class="section-title">Assessment history</h2>
+    {% if rows %}
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Name</th><th scope="col">Scope</th><th scope="col" class="num">Targets</th><th scope="col" class="num">Services</th><th scope="col" class="num">Findings</th><th scope="col">Updated</th></tr></thead>
+      <tbody>
+      {% for a, c in rows %}
+        <tr>
+          <td><a href="/assessments/{{ a.id }}">{{ a.name }}</a><div class="muted mono small">{{ a.id }}</div></td>
+          <td class="mono">{{ a.scope | join(", ") }}</td>
+          <td class="num">{{ c.hosts }}</td>
+          <td class="num">{{ c.services }}</td>
+          <td class="num">{{ c.findings }}</td>
+          <td>{{ a.updated_at | dt }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+      <p class="muted">No assessments yet. Create the first one with the form.</p>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="new-h">
+    <h2 id="new-h" class="card-title">New assessment</h2>
+    {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="/assessments" class="form">
+      {{ ui.csrf_input(csrf) }}
+      <label for="name">Name</label>
+      <input id="name" name="name" required maxlength="120" value="{{ form.name }}" placeholder="HTB Lantern">
+      <label for="scope">Authorized scope</label>
+      <input id="scope" name="scope" required value="{{ form.scope }}" placeholder="10.10.11.0/24" aria-describedby="scope-help" class="mono">
+      <p id="scope-help" class="help">IP addresses or CIDR networks, separated by commas. Scans outside this scope are refused.{% if not allow_public %} Public internet addresses are disabled in the configuration.{% endif %}</p>
+      <label for="description">Notes <span class="muted">(optional)</span></label>
+      <textarea id="description" name="description" rows="3" maxlength="2000">{{ form.description }}</textarea>
+      <button class="btn" type="submit" data-busy="Creating...">Create assessment</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

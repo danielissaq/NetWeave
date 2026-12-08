@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Error{% endblock %}
+{% block heading %}{% if status == 404 %}Not found{% elif status == 403 %}Not allowed{% else %}Something went wrong{% endif %}{% endblock %}
+{% block content %}
+<div class="alert alert-error" role="alert">{{ message }}</div>
+{% if hint %}<p>{{ hint }}</p>{% endif %}
+<p><a class="btn btn-ghost" href="/">Back to the overview</a></p>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Evidence{% endblock %}
+{% block heading %}Evidence explorer{% endblock %}
+{% block content %}
+{% if not current %}{{ ui.no_assessment() }}
+{% elif not items %}
+  {{ ui.empty("No evidence yet", "Raw Nmap XML and AI exchanges are stored here, byte for byte with a SHA 256 hash, as they are collected.", "/assessments/" ~ current.id, "Scan or import") }}
+{% else %}
+<p class="help">Evidence files are never modified. Credentials and tokens are redacted only in the previews below, not in the files.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Evidence</th><th scope="col">Kind</th><th scope="col">Description</th><th scope="col" class="num">Size</th><th scope="col">Collected</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody>
+  {% for e in items %}
+    <tr>
+      <td><a class="mono" href="/evidence/{{ e.id }}">{{ e.id }}</a><div class="small muted mono">sha256 {{ e.sha256[:16] }}…</div></td>
+      <td>{{ e.kind.value | replace("_", " ") }}</td>
+      <td>{{ e.description }}</td>
+      <td class="num">{{ e.size | bytes }}</td>
+      <td>{{ e.created_at | dt }}</td>
+      <td><a class="link" href="/evidence/{{ e.id }}/download">Download</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

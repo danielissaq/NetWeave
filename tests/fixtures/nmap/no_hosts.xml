@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<nmaprun scanner="nmap" args="nmap -sV -Pn --open -oX scan.xml 10.10.11.99" start="1796742000" version="7.94SVN" xmloutputversion="1.05">
+<scaninfo type="connect" protocol="tcp" numservices="1000" services="1-1000"/>
+<host starttime="1796742001" endtime="1796742010"><status state="up" reason="user-set" reason_ttl="0"/>
+<address addr="10.10.11.99" addrtype="ipv4"/>
+<hostnames></hostnames>
+<ports><extraports state="filtered" count="1000"><extrareasons reason="no-response" count="1000" proto="tcp" ports="1-1000"/></extraports></ports>
+</host>
+<runstats><finished time="1796742010" timestr="x" summary="done" elapsed="9.80" exit="success"/><hosts up="1" down="0" total="1"/></runstats>
+</nmaprun>
