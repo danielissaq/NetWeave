@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<!-- Synthetic lab fixture in real Nmap 7.94 format: an Active Directory domain controller. -->
+<nmaprun scanner="nmap" args="nmap -sV -sC -Pn --open --reason --top-ports 1000 -oX scan.xml 10.10.11.40" start="1796741000" startstr="Tue Dec  8 16:03:20 2026" version="7.94SVN" xmloutputversion="1.05">
+<scaninfo type="connect" protocol="tcp" numservices="1000" services="1,3-4"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<host starttime="1796741001" endtime="1796741090"><status state="up" reason="user-set" reason_ttl="0"/>
+<address addr="10.10.11.40" addrtype="ipv4"/>
+<hostnames>
+<hostname name="dc01.vault.local" type="PTR"/>
+</hostnames>
+<ports><extraports state="filtered" count="989">
+<extrareasons reason="no-response" count="989" proto="tcp" ports="1,3-4"/>
+</extraports>
+<port protocol="tcp" portid="53"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="domain" product="Simple DNS Plus" ostype="Windows" method="probed" conf="10"><cpe>cpe:/o:microsoft:windows</cpe></service></port>
+<port protocol="tcp" portid="88"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="kerberos-sec" product="Microsoft Windows Kerberos" extrainfo="server time: 2026-12-08 15:03:40Z" ostype="Windows" method="probed" conf="10"><cpe>cpe:/a:microsoft:kerberos</cpe><cpe>cpe:/o:microsoft:windows</cpe></service></port>
+<port protocol="tcp" portid="135"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="msrpc" product="Microsoft Windows RPC" ostype="Windows" method="probed" conf="10"><cpe>cpe:/o:microsoft:windows</cpe></service></port>
+<port protocol="tcp" portid="139"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="netbios-ssn" product="Microsoft Windows netbios-ssn" ostype="Windows" method="probed" conf="10"><cpe>cpe:/o:microsoft:windows</cpe></service></port>
+<port protocol="tcp" portid="389"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="ldap" product="Microsoft Windows Active Directory LDAP" extrainfo="Domain: vault.local0., Site: Default-First-Site-Name" ostype="Windows" method="probed" conf="10"><cpe>cpe:/o:microsoft:windows</cpe></service></port>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="microsoft-ds" method="table" conf="3"/></port>
+<port protocol="tcp" portid="3268"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="ldap" product="Microsoft Windows Active Directory LDAP" extrainfo="Domain: vault.local0., Site: Default-First-Site-Name" ostype="Windows" method="probed" conf="10"><cpe>cpe:/o:microsoft:windows</cpe></service></port>
+<port protocol="tcp" portid="3389"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="ms-wbt-server" product="Microsoft Terminal Services" ostype="Windows" method="probed" conf="10"><cpe>cpe:/o:microsoft:windows</cpe></service><script id="rdp-ntlm-info" output="&#xa;  Target_Name: VAULT&#xa;  NetBIOS_Domain_Name: VAULT&#xa;  DNS_Computer_Name: DC01.vault.local"/></port>
+<port protocol="tcp" portid="5985"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="http" product="Microsoft HTTPAPI httpd" version="2.0" extrainfo="SSDP/UPnP" ostype="Windows" method="probed" conf="10"><cpe>cpe:/o:microsoft:windows</cpe></service><script id="http-title" output="Not Found"/><script id="http-server-header" output="Microsoft-HTTPAPI/2.0"/></port>
+</ports>
+<hostscript><script id="smb2-security-mode" output="&#xa;  3:1:1: &#xa;    Message signing enabled but not required"><table key="3:1:1">
+<elem>Message signing enabled but not required</elem>
+</table>
+</script><script id="smb2-time" output="&#xa;  date: 2026-12-08T15:03:41&#xa;  start_date: N/A"/></hostscript>
+<times srtt="38811" rttvar="2410" to="100000"/>
+</host>
+<runstats><finished time="1796741090" timestr="Tue Dec  8 16:04:50 2026" summary="Nmap done at Tue Dec  8 16:04:50 2026; 1 IP address (1 host up) scanned in 90.12 seconds" elapsed="90.12" exit="success"/><hosts up="1" down="0" total="1"/>
+</runstats>
+</nmaprun>
