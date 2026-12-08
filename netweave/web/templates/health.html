@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Engine health{% endblock %}
+{% block heading %}Engine health{% endblock %}
+{% block content %}
+<div class="engine-grid">
+  {% for name, key, role, description in engines %}
+  <div class="engine engine-{{ key }} static">
+    <span class="engine-name">{{ name }}</span>
+    <span class="engine-role">{{ role }}</span>
+    <span class="engine-desc">{{ description }}</span>
+  </div>
+  {% endfor %}
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Engine</th><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead>
+  <tbody>
+  {% for c in checks %}
+    <tr>
+      <td><span class="tag tag-{{ c.engine | lower }}">{{ c.engine }}</span></td>
+      <td>{{ c.name }}</td>
+      <td>{{ ui.health(c.status.value) }}</td>
+      <td>{{ c.detail }}{% if c.hint %}<div class="help">{{ c.hint }}</div>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if gold.reachable and gold.models %}
+<h2 class="section-title">Installed Ollama models</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Model</th><th scope="col">Family</th><th scope="col">Parameters</th><th scope="col">Quantization</th><th scope="col">Digest</th></tr></thead>
+  <tbody>{% for m in gold.models %}<tr><td class="mono">{{ m.name }}</td><td>{{ m.family }}</td><td>{{ m.parameter_size }}</td><td>{{ m.quantization }}</td><td class="mono">{{ m.digest }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endif %}
+<h2 class="section-title">Active jobs</h2>
+{% if running %}{{ ui.jobs_table(running) }}{% else %}<p class="muted">Nothing is running.</p>{% endif %}
+{% endblock %}

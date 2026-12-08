@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ current.name }}{% endblock %}
+{% block heading %}{{ current.name }}{% endblock %}
+{% block content %}
+<p class="muted">Authorized scope <span class="mono">{{ current.scope | join(", ") }}</span> · id <span class="mono">{{ current.id }}</span> · created {{ current.created_at | dt }}</p>
+{% if current.description %}<p>{{ current.description }}</p>{% endif %}
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+
+<div class="stats">
+  <a class="stat" href="/targets?assessment={{ current.id }}"><b>{{ counts.hosts }}</b><span>targets</span></a>
+  <a class="stat" href="/services?assessment={{ current.id }}"><b>{{ counts.services }}</b><span>services</span></a>
+  <a class="stat" href="/findings?assessment={{ current.id }}"><b>{{ counts.findings }}</b><span>findings</span></a>
+  <a class="stat" href="/evidence?assessment={{ current.id }}"><b>{{ counts.evidence }}</b><span>evidence</span></a>
+  <a class="stat" href="/reports?assessment={{ current.id }}"><b>{{ counts.reports }}</b><span>reports</span></a>
+</div>
+
+<div class="two-col">
+  <section class="card" aria-labelledby="scan-h">
+    <h2 id="scan-h" class="card-title"><span class="tag tag-cyan">Cyan</span> Scan a target</h2>
+    {% if not nmap.available %}
+      <div class="alert alert-warn" role="status"><b>Scanning is unavailable:</b> {{ nmap.detail }}. Install Nmap (<code>sudo apt install nmap</code>) and reload, or import a saved XML file instead.</div>
+    {% endif %}
+    <form method="post" action="/assessments/{{ current.id }}/scan" class="form">
+      {{ ui.csrf_input(csrf) }}
+      <fieldset {% if not nmap.available %}disabled{% endif %}>
+        <label for="target">Target</label>
+        <input id="target" name="target" required class="mono" placeholder="{{ current.scope[0].split('/')[0] }}" aria-describedby="target-help">
+        <p id="target-help" class="help">An IP, a network or a hostname. It must be inside the scope above.</p>
+        <label for="profile">Profile</label>
+        <select id="profile" name="profile">
+          {% for key, p in profiles.items() %}
+          <option value="{{ key }}"{% if key == default_profile %} selected{% endif %}>{{ p.label }}: {{ p.description }}</option>
+          {% endfor %}
+        </select>
+        <label for="ports">Ports <span class="muted">(optional)</span></label>
+        <input id="ports" name="ports" class="mono" placeholder="22,80,8000-8100" pattern="[0-9,\- ]*">
+        <label class="check"><input type="checkbox" name="os_detection" value="1"{% if not privileged %} aria-describedby="os-help"{% endif %}> Nmap OS fingerprinting</label>
+        {% if not privileged %}<p id="os-help" class="help">Needs root. Without it the option is skipped and the OS is estimated from services.</p>{% endif %}
+        <button class="btn" type="submit" data-busy="Starting scan...">Start scan</button>
+      </fieldset>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="import-h">
+    <h2 id="import-h" class="card-title"><span class="tag tag-cyan">Cyan</span> Import Nmap XML</h2>
+    <form method="post" action="/assessments/{{ current.id }}/import" enctype="multipart/form-data" class="form">
+      {{ ui.csrf_input(csrf) }}
+      <label for="file">Nmap XML file</label>
+      <input id="file" name="file" type="file" accept=".xml,application/xml,text/xml" required aria-describedby="file-help">
+      <p id="file-help" class="help">Produced with <code>nmap -oX scan.xml</code>. Up to {{ max_import_mb }} MB. Hosts outside the scope are skipped.</p>
+      <button class="btn" type="submit" data-busy="Importing...">Import</button>
+    </form>
+    <hr>
+    <h3 class="card-title"><span class="tag tag-purple">Purple</span> Re-run assessment rules</h3>
+    <p class="help">Findings update automatically after each scan or import. Re-run after upgrading NetWeave.</p>
+    <form method="post" action="/assessments/{{ current.id }}/analyze">
+      {{ ui.csrf_input(csrf) }}
+      <button class="btn btn-ghost" type="submit" data-busy="Analyzing..."{% if counts.hosts == 0 %} disabled aria-describedby="an-help"{% endif %}>Analyze evidence</button>
+      {% if counts.hosts == 0 %}<p id="an-help" class="help">Available once there is at least one target.</p>{% endif %}
+    </form>
+  </section>
+</div>
+
+<section aria-labelledby="hist-h">
+  <h2 id="hist-h" class="section-title"><span class="tag tag-green">Green</span> Execution history</h2>
+  {% if jobs %}{{ ui.jobs_table(jobs) }}{% else %}<p class="muted">No jobs yet for this assessment.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Findings{% endblock %}
+{% block heading %}Security findings{% endblock %}
+{% block content %}
+{% if not current %}{{ ui.no_assessment() }}
+{% else %}
+<form class="filters" method="get" action="/findings">
+  <input type="hidden" name="assessment" value="{{ current.id }}">
+  <label for="severity">Minimum severity</label>
+  <select id="severity" name="severity">
+    <option value="">all</option>
+    {% for s in severities %}<option value="{{ s }}"{% if s == severity %} selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+  <label for="basis">Basis</label>
+  <select id="basis" name="basis">
+    <option value="">all</option>
+    {% for b in bases %}<option value="{{ b }}"{% if b == basis %} selected{% endif %}>{{ b }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-ghost" type="submit">Apply</button>
+</form>
+<p class="help legend">
+  <b>Basis</b>: {{ ui.basis("observed") }} visible in evidence · {{ ui.basis("inferred") }} risk that follows from it · {{ ui.basis("hypothesis") }} unverified, check manually.
+</p>
+{% if not findings %}
+  {% if severity or basis %}<p class="muted">No findings match these filters.</p>
+  {% else %}{{ ui.empty("No findings", "No rule matched the collected evidence. This is not proof that the target is secure.", "/assessments/" ~ current.id, "Scan or import more data") }}{% endif %}
+{% else %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Severity</th><th scope="col">Finding</th><th scope="col">Target</th><th scope="col">Basis</th><th scope="col">Confidence</th><th scope="col">AI council</th></tr></thead>
+  <tbody>
+  {% for f in findings %}
+  {% set c = consensus.get(f.id) %}
+    <tr>
+      <td>{{ ui.severity(f.severity.value) }}</td>
+      <td><a href="/findings/{{ f.id }}">{{ f.title }}</a><div class="small muted">{{ f.summary }}</div></td>
+      <td class="mono">{{ hosts[f.host_id].address if f.host_id in hosts else "" }}</td>
+      <td>{{ ui.basis(f.basis.value) }}</td>
+      <td>{{ f.confidence }}% <span class="muted small">{{ f.confidence | confidence_label }}</span></td>
+      <td class="small">{% if c %}{{ (c.agreement * 100) | round | int if c.agreement is not none else "n/a" }}% agree<span class="muted"> · {{ c.reviewers }} model{{ "s" if c.reviewers != 1 }}</span>{% else %}<span class="muted">not reviewed</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

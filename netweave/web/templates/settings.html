@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Settings{% endblock %}
+{% block heading %}Settings{% endblock %}
+{% block content %}
+<div class="alert alert-info" role="note">Settings are read only here. Edit the configuration file and restart NetWeave to change them. Run <code>netweave init</code> to create a commented starter file.</div>
+<p class="muted">Loaded from: <span class="mono">{{ source }}</span></p>
+<div class="two-col">
+  <section class="card">
+    <h2 class="card-title">Data locations</h2>
+    <dl class="details">{% for label, path in paths.items() %}<dt>{{ label }}</dt><dd class="mono break">{{ path }}</dd>{% endfor %}</dl>
+  </section>
+  <section class="card">
+    <h2 class="card-title">Safety boundaries</h2>
+    <dl class="details">
+      <dt>Public targets</dt><dd>{{ "allowed" if settings.general.allow_public_targets else "refused" }}</dd>
+      <dt>Dashboard binding</dt><dd class="mono">{{ settings.dashboard.host }}:{{ settings.dashboard.port }}{% if not settings.dashboard.allow_remote %} (loopback only){% endif %}</dd>
+      <dt>Ollama</dt><dd class="mono">{{ settings.ai.ollama_url }}{% if not settings.ai.allow_remote_ollama %} (local only){% endif %}</dd>
+      <dt>Max targets per scan</dt><dd>{{ settings.scan.max_targets }}</dd>
+      <dt>Max queued jobs</dt><dd>{{ settings.jobs.max_queued }} ({{ settings.jobs.max_concurrent }} at a time)</dd>
+    </dl>
+  </section>
+</div>
+{% for section, values in settings.items() %}
+<section>
+  <h2 class="section-title mono">[{{ section }}]</h2>
+  <div class="table-wrap">
+  <table class="kv">
+    <tbody>
+    {% for key, value in values.items() %}
+      <tr><th scope="row" class="mono">{{ key }}</th><td class="mono">{% if value is mapping or (value is iterable and value is not string) %}<pre>{{ value | tojson_pretty }}</pre>{% else %}{{ value }}{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

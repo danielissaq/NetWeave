@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Services{% endblock %}
+{% block heading %}Service discovery{% endblock %}
+{% block content %}
+{% if not current %}{{ ui.no_assessment() }}
+{% else %}
+<form class="filters" method="get" action="/services" role="search">
+  <input type="hidden" name="assessment" value="{{ current.id }}">
+  <label for="q">Filter</label>
+  <input id="q" name="q" value="{{ q }}" placeholder="port, name, product or address">
+  <button class="btn btn-ghost" type="submit">Apply</button>
+  {% if q %}<a class="link" href="/services?assessment={{ current.id }}">Clear</a>{% endif %}
+</form>
+{% if not rows %}
+  {% if q %}<p class="muted">No services match “{{ q }}”.</p>
+  {% else %}{{ ui.empty("No services discovered", "Open services appear here after a scan or import.", "/assessments/" ~ current.id, "Scan or import") }}{% endif %}
+{% else %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Target</th><th scope="col">Port</th><th scope="col">Service</th><th scope="col">Product and version</th><th scope="col">TLS</th><th scope="col">Scripts</th><th scope="col">Evidence</th></tr></thead>
+  <tbody>
+  {% for host, s in rows %}
+    <tr>
+      <td class="mono">{{ host.address if host else "" }}</td>
+      <td class="mono">{{ s.port }}/{{ s.protocol }}</td>
+      <td>{{ s.name }}</td>
+      <td>{{ s.display_version or "" }}{% if s.cpes %}<div class="small muted mono">{{ s.cpes | join(" ") }}</div>{% endif %}</td>
+      <td>{{ "yes" if s.tunnel == "ssl" else "" }}</td>
+      <td>
+        {% if s.scripts %}
+        <details><summary>{{ s.scripts | length }} script{{ "s" if s.scripts | length != 1 }}</summary>
+          {% for sid, out in s.scripts | dictsort %}<div class="small"><b class="mono">{{ sid }}</b><pre>{{ out | redact }}</pre></div>{% endfor %}
+        </details>
+        {% endif %}
+      </td>
+      <td>{% if s.evidence_id %}<a class="mono small" href="/evidence/{{ s.evidence_id }}">{{ s.evidence_id }}</a>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ item.id }}{% endblock %}
+{% block heading %}Evidence <span class="mono">{{ item.id }}</span>{% endblock %}
+{% block content %}
+<p><a class="link" href="/evidence?assessment={{ item.assessment_id }}">← All evidence</a></p>
+<div class="two-col wide-left">
+  <section class="card">
+    <dl class="details">
+      <dt>Kind</dt><dd>{{ item.kind.value | replace("_", " ") }}</dd>
+      <dt>Description</dt><dd>{{ item.description }}</dd>
+      <dt>Collected</dt><dd>{{ item.created_at | dt }}</dd>
+      <dt>Size</dt><dd>{{ item.size | bytes }} ({{ item.size }} bytes)</dd>
+      <dt>SHA 256</dt><dd class="mono break">{{ item.sha256 }}</dd>
+      <dt>Integrity</dt><dd>{% if intact %}{{ ui.health("ok") }} file matches the recorded hash{% else %}{{ ui.health("error") }} file is missing or was changed after collection{% endif %}</dd>
+      {% if item.job_id %}<dt>Collected by</dt><dd><a class="mono" href="/jobs/{{ item.job_id }}">{{ item.job_id }}</a></dd>{% endif %}
+    </dl>
+    <a class="btn btn-ghost" href="/evidence/{{ item.id }}/download">Download raw file</a>
+  </section>
+  <aside class="card">
+    <h3 class="card-title">Referenced by</h3>
+    {% if linked_services %}
+    <ul class="list">{% for s in linked_services %}<li class="mono">{{ s.port }}/{{ s.protocol }} {{ s.name }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">No services point at this item (AI exchanges and superseded scans are kept for traceability).</p>{% endif %}
+  </aside>
+</div>
+<section>
+  <h2 class="section-title">Preview <span class="muted small">(redacted{% if truncated %}, first 200 KB{% endif %})</span></h2>
+  {% if intact %}<pre class="evidence-preview">{{ preview }}</pre>{% else %}<p class="muted">No preview: the file failed its integrity check.</p>{% endif %}
+</section>
+{% endblock %}

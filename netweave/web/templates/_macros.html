@@ -1,0 +1,50 @@
+{% macro severity(value) -%}
+<span class="pill sev-{{ value }}">{{ value }}</span>
+{%- endmacro %}
+
+{% macro basis(value) -%}
+<span class="pill basis-{{ value }}" title="{% if value == 'observed' %}Directly visible in collected evidence{% elif value == 'inferred' %}A risk that follows from observed facts{% else %}Unverified; check manually{% endif %}">{{ value }}</span>
+{%- endmacro %}
+
+{% macro status(value) -%}
+<span class="pill status-{{ value }}" data-status>{{ value }}</span>
+{%- endmacro %}
+
+{% macro health(value) -%}
+<span class="dot dot-{{ value }}" aria-hidden="true"></span><span class="health-{{ value }}">{{ value }}</span>
+{%- endmacro %}
+
+{% macro empty(title, body, href=None, action=None) -%}
+<div class="empty">
+  <h3>{{ title }}</h3>
+  <p>{{ body }}</p>
+  {% if href %}<a class="btn" href="{{ href }}">{{ action }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro no_assessment() -%}
+{{ empty("No assessment yet", "Everything in NetWeave belongs to an assessment with an explicit authorized scope. Create one to get started.", "/assessments", "Create an assessment") }}
+{%- endmacro %}
+
+{% macro csrf_input(token) -%}
+<input type="hidden" name="csrf_token" value="{{ token }}">
+{%- endmacro %}
+
+{% macro jobs_table(jobs, show_assessment=False) -%}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Job</th><th scope="col">Kind</th><th scope="col">Status</th><th scope="col">Started</th><th scope="col">Detail</th></tr></thead>
+  <tbody>
+  {% for job in jobs %}
+    <tr{% if not job.status.is_terminal %} data-job="{{ job.id }}"{% endif %}>
+      <td><a class="mono" href="/jobs/{{ job.id }}">{{ job.id }}</a></td>
+      <td>{{ job.kind.value | replace("_", " ") }}</td>
+      <td>{{ status(job.status.value) }}</td>
+      <td>{{ (job.started_at or job.created_at) | dt }}</td>
+      <td class="muted" data-progress>{{ job.error or job.progress or (job.params.target if job.params.target is defined else "") }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}
