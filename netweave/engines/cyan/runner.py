@@ -30,6 +30,39 @@ from netweave.core.jobs import JobContext
 
 _PORTS_RE = re.compile(r"^\d{1,5}(-\d{1,5})?(,\d{1,5}(-\d{1,5})?)*$")
 _PROGRESS_RE = re.compile(r"([A-Za-z][A-Za-z ]+?) Timing: About ([\d.]+)% done")
+_PHASE_RE = re.compile(r"^Initiating (.+?) at \d", re.M)
+_OPEN_PORT_RE = re.compile(r"^Discovered open port (\d+)/(\w+) on (\S+)", re.M)
+
+
+class ProgressTracker:
+    """Turns Nmap's verbose output into short status lines for the job.
+
+    Nmap only flushes its output promptly in verbose mode (``-v``), so the
+    runner always passes ``-v`` and reads the phase names, discovered ports and
+    percentage estimates from it.
+    """
+
+    def __init__(self) -> None:
+        self.phase = "Starting"
+        self.open_ports = 0
+        self.percent: float | None = None
+        self.last = ""
+
+    def feed(self, text: str) -> str | None:
+        for match in _PHASE_RE.finditer(text):
+            self.phase, self.percent = match.group(1).strip(), None
+        self.open_ports += len(_OPEN_PORT_RE.findall(text))
+        for phase, pct in _PROGRESS_RE.findall(text):
+            self.phase, self.percent = phase.strip(), float(pct)
+        status = self.phase
+        if self.percent is not None:
+            status += f" {self.percent:.0f}%"
+        if self.open_ports:
+            status += f" · {self.open_ports} open port{'s' if self.open_ports != 1 else ''} found"
+        if status == self.last:
+            return None
+        self.last = status
+        return status
 
 
 @dataclass(frozen=True)
@@ -136,6 +169,7 @@ def build_command(
         f"{int(host_timeout_seconds)}s",
         "--stats-every",
         "5s",
+        "-v",
         "--no-stylesheet",
         "-oX",
         str(xml_path),
@@ -207,23 +241,23 @@ def run_nmap(
         ) from exc
 
     status = RunStatus.COMPLETED
-    last_progress = ""
+    tracker = ProgressTracker()
     progress_lines: list[str] = []
     read_offset = 0
     while True:
         returncode = proc.poll()
-        # Report Nmap's own progress estimate.
+        # Report Nmap's own progress (phase, open ports, percentage).
         try:
             with stdout_path.open("rb") as out:
                 out.seek(read_offset)
                 chunk = out.read()
-                read_offset += len(chunk)
-            for phase, pct in _PROGRESS_RE.findall(chunk.decode("utf-8", "replace")):
-                text = f"{phase.strip()}: {float(pct):.0f}%"
-                if text != last_progress:
-                    last_progress = text
-                    progress_lines.append(text)
-                    context.progress(text)
+            # Only consume complete lines so a line split across reads is not lost.
+            cut = chunk.rfind(b"\n") + 1
+            read_offset += cut
+            update = tracker.feed(chunk[:cut].decode("utf-8", "replace")) if cut else None
+            if update:
+                progress_lines.append(update)
+                context.progress(update)
         except OSError:
             pass
         if returncode is not None:

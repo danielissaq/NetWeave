@@ -68,6 +68,10 @@ xml_path = Path(args[args.index("-oX") + 1])
 mode = control.get("mode", "complete")
 data = Path(control["fixture"]).read_bytes() if control.get("fixture") else b""
 print("Starting Nmap 7.94SVN", flush=True)
+print("Initiating Connect Scan at 12:00", flush=True)
+print("Discovered open port 22/tcp on 10.10.11.23", flush=True)
+print("Discovered open port 80/tcp on 10.10.11.23", flush=True)
+print("Initiating Service scan at 12:00", flush=True)
 print("Service scan Timing: About 50.00% done; ETC: 12:00 (0:00:05 remaining)", flush=True)
 if mode == "complete":
     xml_path.write_bytes(data)

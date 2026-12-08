@@ -28,7 +28,6 @@ from netweave.core.logging import configure_logging
 from netweave.core.models import HealthStatus, Job, JobStatus, Severity
 from netweave.core.security import PRIVATE_FILE_MODE, ensure_private_dir, write_private_file
 from netweave.engines.cyan import PROFILES
-from netweave.engines.purple import confidence_label
 
 BANNER = r"""
  _   _      _ __        __
@@ -330,8 +329,11 @@ def cmd_findings(args: argparse.Namespace, settings: Settings) -> int:
         )
         return 0
     table = Table()
-    for col in ("Severity", "Finding", "Target", "Basis", "Confidence", "Id"):
-        table.add_column(col)
+    table.add_column("Severity", no_wrap=True)
+    table.add_column("Finding", ratio=1, min_width=30)
+    table.add_column("Target", no_wrap=True)
+    table.add_column("Basis", no_wrap=True)
+    table.add_column("Conf.", no_wrap=True, justify="right")
     for f in findings:
         style = SEVERITY_STYLE[f.severity]
         host = hosts.get(f.host_id)
@@ -340,8 +342,7 @@ def cmd_findings(args: argparse.Namespace, settings: Settings) -> int:
             f"{f.title}\n[dim]{f.summary}[/dim]",
             host.address if host else "",
             f.basis.value,
-            f"{f.confidence}% {confidence_label(f.confidence)}",
-            f.id,
+            f"{f.confidence}%",
         )
     console.print(table)
     return 0

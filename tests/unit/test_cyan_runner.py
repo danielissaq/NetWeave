@@ -5,7 +5,13 @@ from pathlib import Path
 import pytest
 
 from netweave.core.exceptions import ValidationError
-from netweave.engines.cyan.runner import PROFILES, build_command, locate_nmap, validate_ports
+from netweave.engines.cyan.runner import (
+    PROFILES,
+    ProgressTracker,
+    build_command,
+    locate_nmap,
+    validate_ports,
+)
 
 
 def test_command_is_an_argument_list_with_fixed_options(tmp_path: Path) -> None:
@@ -98,3 +104,32 @@ def test_every_profile_is_documented() -> None:
     for key, profile in PROFILES.items():
         assert profile.name == key and profile.description and profile.label
         assert "-sV" in profile.args
+
+
+def test_progress_tracker_reads_verbose_output() -> None:
+    tracker = ProgressTracker()
+    assert tracker.feed("Initiating SYN Stealth Scan at 17:11\n") == "SYN Stealth Scan"
+    assert (
+        tracker.feed("Discovered open port 22/tcp on 10.0.0.1\n")
+        == "SYN Stealth Scan · 1 open port found"
+    )
+    assert (
+        tracker.feed("SYN Stealth Scan Timing: About 41.20% done; ETC: 17:12\n")
+        == "SYN Stealth Scan 41% · 1 open port found"
+    )
+    assert tracker.feed("NSE: Loaded 156 scripts\n") is None  # nothing new
+    assert (
+        tracker.feed("Initiating Service scan at 17:12\nDiscovered open port 80/tcp on 10.0.0.1\n")
+        == "Service scan · 2 open ports found"
+    )
+
+
+def test_verbose_flag_is_always_passed(tmp_path: Path) -> None:
+    cmd = build_command(
+        "nmap",
+        profile=PROFILES["quick"],
+        targets=["10.0.0.1"],
+        xml_path=tmp_path / "x",
+        host_timeout_seconds=60,
+    )
+    assert "-v" in cmd and "--stats-every" in cmd

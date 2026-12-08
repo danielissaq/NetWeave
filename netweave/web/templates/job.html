@@ -16,7 +16,7 @@
     <dt>Created</dt><dd>{{ job.created_at | dt }}</dd>
     <dt>Started</dt><dd>{{ job.started_at | dt or "not yet" }}</dd>
     <dt>Finished</dt><dd>{{ job.finished_at | dt or "not yet" }}</dd>
-    {% if job.duration_seconds is not none %}<dt>Duration</dt><dd>{{ "%.1f" | format(job.duration_seconds) }} s</dd>{% endif %}
+    {% if job.status.is_terminal and job.duration_seconds is not none %}<dt>Duration</dt><dd>{{ "%.1f" | format(job.duration_seconds) }} s</dd>{% endif %}
     <dt>Attempts</dt><dd>{{ job.attempt }} of {{ job.max_attempts }}</dd>
     <dt>Parameters</dt><dd><pre>{{ job.params | tojson_pretty }}</pre></dd>
     {% if job.result %}<dt>Result</dt><dd><pre>{{ job.result | tojson_pretty }}</pre></dd>{% endif %}

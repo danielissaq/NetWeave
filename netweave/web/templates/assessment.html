@@ -25,7 +25,7 @@
       {{ ui.csrf_input(csrf) }}
       <fieldset {% if not nmap.available %}disabled{% endif %}>
         <label for="target">Target</label>
-        <input id="target" name="target" required class="mono" placeholder="{{ current.scope[0].split('/')[0] }}" aria-describedby="target-help">
+        <input id="target" name="target" required class="mono" placeholder="{{ current.scope[0] }}" aria-describedby="target-help">
         <p id="target-help" class="help">An IP, a network or a hostname. It must be inside the scope above.</p>
         <label for="profile">Profile</label>
         <select id="profile" name="profile">

@@ -40,9 +40,20 @@ def test_successful_scan_stores_everything(
 
 def test_scan_progress_is_reported(service: NetWeaveApp, assessment, fake_nmap: FakeNmap) -> None:  # type: ignore[no-untyped-def]
     fake_nmap.configure("slow", sleep=0.6)
+    seen: list[str] = []
+    original = service.db.update_job
+
+    def spy(job_id, **fields):  # type: ignore[no-untyped-def]
+        if fields.get("progress"):
+            seen.append(fields["progress"])
+        return original(job_id, **fields)
+
+    service.db.update_job = spy  # type: ignore[method-assign]
     job = run_now(service, service.start_scan(assessment.id, "10.10.11.23", run=False))
     assert job.status is JobStatus.SUCCEEDED
     assert any("Running:" in e.message for e in service.db.job_events(job.id))
+    assert "Service scan 50% · 2 open ports found" in seen
+    assert job.progress == ""  # cleared when the job finishes
 
 
 def test_cancelled_scan_keeps_partial_results(

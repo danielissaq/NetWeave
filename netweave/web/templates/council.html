@@ -12,7 +12,7 @@
     {% if not gold.enabled %}
       <div class="alert alert-warn">The AI council is disabled in the configuration (<code>ai.enabled = false</code>).</div>
     {% elif not gold.reachable %}
-      <div class="alert alert-warn"><b>Ollama is not reachable.</b> {{ gold.detail }}. Start it with <code>ollama serve</code>. Everything else in NetWeave keeps working.</div>
+      <div class="alert alert-warn"><b>{{ gold.detail }}.</b> Start it with <code>ollama serve</code>. Everything else in NetWeave keeps working.</div>
     {% else %}
       <p class="muted">Ollama {{ gold.version }} · {{ gold.models | length }} model{{ "s" if gold.models | length != 1 }} installed</p>
     {% endif %}
@@ -21,8 +21,8 @@
       <thead><tr><th scope="col">Role</th><th scope="col">Model</th><th scope="col" class="num">Weight</th><th scope="col">Installed</th></tr></thead>
       <tbody>
       {% for m, ok in gold.council %}
-        <tr><td>{{ m.role }}</td><td class="mono">{{ m.model }}</td><td class="num">{{ m.weight }}</td>
-        <td>{% if ok %}{{ ui.health("ok") }}{% else %}<span class="muted">no · <code>ollama pull {{ m.model }}</code></span>{% endif %}</td></tr>
+        <tr><td class="nowrap">{{ m.role }}</td><td class="mono nowrap">{{ m.model }}</td><td class="num">{{ m.weight }}</td>
+        <td>{% if ok %}{{ ui.health("ok") }}{% else %}<span class="muted">no</span> <code class="nowrap">ollama pull {{ m.model }}</code>{% endif %}</td></tr>
       {% endfor %}
       </tbody>
     </table>

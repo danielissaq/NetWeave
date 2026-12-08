@@ -38,7 +38,7 @@
       <td class="mono">{{ hosts[f.host_id].address if f.host_id in hosts else "" }}</td>
       <td>{{ ui.basis(f.basis.value) }}</td>
       <td>{{ f.confidence }}% <span class="muted small">{{ f.confidence | confidence_label }}</span></td>
-      <td class="small">{% if c %}{{ (c.agreement * 100) | round | int if c.agreement is not none else "n/a" }}% agree<span class="muted"> · {{ c.reviewers }} model{{ "s" if c.reviewers != 1 }}</span>{% else %}<span class="muted">not reviewed</span>{% endif %}</td>
+      <td class="small nowrap">{% if c %}{{ (c.agreement * 100) | round | int if c.agreement is not none else "n/a" }}% agree<span class="muted"> · {{ c.reviewers }} model{{ "s" if c.reviewers != 1 }}</span>{% else %}<span class="muted">not reviewed</span>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>

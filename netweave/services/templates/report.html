@@ -73,12 +73,7 @@
   {% if not report.targets %}<p class="muted">No targets were discovered.</p>{% endif %}
   {% for target in report.targets %}
     <h3 class="mono">{{ target.address }}{% if target.hostname %} ({{ target.hostname }}){% endif %}</h3>
-    <p class="muted">
-      OS: {{ target.os_family }}{% if target.os_name %}, {{ target.os_name }}{% endif %}
-      {% if target.os_source == "nmap" %}(Nmap fingerprint, {{ target.os_accuracy }}% accuracy)
-      {% elif target.os_source == "heuristic" %}(estimated from services, {{ target.os_accuracy }}% confidence)
-      {% else %}(not determined){% endif %}
-    </p>
+    <p class="muted">OS: {{ target.os_family }}{% if target.os_name %}, {{ target.os_name }}{% endif %} {% if target.os_source == "nmap" %}(Nmap fingerprint, {{ target.os_accuracy }}% accuracy){% elif target.os_source == "heuristic" %}(estimated from services, {{ target.os_accuracy }}% confidence){% else %}(not determined){% endif %}</p>
     <table>
       <tr><th>Port</th><th>Service</th><th>Version</th><th>TLS</th><th>Evidence</th></tr>
       {% for svc in target.services %}
