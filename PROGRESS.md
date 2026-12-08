@@ -38,17 +38,17 @@ This file records what was done, what was verified and what is left, so another 
 | Dependencies documented | Done | `pyproject.toml`, README prerequisites |
 | README matches the product | Done | Commands in the README were run against the built wheel |
 | Installation instructions verified | Done for `pip install` from a built wheel in a clean virtual environment. `pipx install .` uses the same mechanism but was not run (pipx not available in the build environment) |
-| GitHub Actions configured | Done | `.github/workflows/ci.yml` |
+| GitHub Actions configured | Done | `.github/workflows/ci.yml`, first run green |
 | No misleading feature claims remain | Done | Old README replaced; Sectumsempra and Morsmordre documented as retired |
 | Final diff reviewed | Done | |
-| Pull request created | Done | |
+| Pull request created | Done | https://github.com/danielissaq/NetWeave/pull/1 |
 
 ## Verification log (2026-12-08)
 
 | Check | Result |
 |:---|:---|
 | `pytest` (Python 3.12) | 349 passed, 93% line coverage |
-| `pytest` (Python 3.11 and 3.13) | 347 passed each before the final two tests were added; rerun in CI |
+| GitHub Actions run 48103401626 | All jobs green: lint and types, 349 tests on Python 3.11, 3.12 and 3.13 (with Nmap), pip-audit, wheel build and clean install |
 | `ruff format --check .` and `ruff check .` | Clean |
 | `mypy` (strict) | No issues in 34 source files |
 | `pip-audit --skip-editable` | No known vulnerabilities |
