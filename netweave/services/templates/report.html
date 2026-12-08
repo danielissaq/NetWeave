@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="NetWeave {{ report.tool.version }}">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>NetWeave report: {{ report.assessment.name }}</title>
+<style>
+  :root { --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --bg:#ffffff; --panel:#f8fafc; --accent:#0e7490;
+          --critical:#b91c1c; --high:#c2410c; --medium:#a16207; --low:#1d4ed8; --info:#475569; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 1040px; margin: 0 auto; padding: 40px 28px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 20px; margin: 44px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+  h3 { font-size: 16px; margin: 0; }
+  .mono, code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  .muted { color: var(--muted); }
+  .brand { color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--panel); }
+  .meta td:first-child { width: 190px; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 16px 0; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--panel); }
+  .stat b { display: block; font-size: 24px; }
+  .sev { display: inline-block; min-width: 72px; text-align: center; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #fff; }
+  .sev-critical { background: var(--critical); } .sev-high { background: var(--high); } .sev-medium { background: var(--medium); }
+  .sev-low { background: var(--low); } .sev-info { background: var(--info); }
+  .basis { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); }
+  .finding { border: 1px solid var(--line); border-left-width: 5px; border-radius: 8px; padding: 14px 16px; margin: 14px 0; break-inside: avoid; }
+  .finding.critical { border-left-color: var(--critical); } .finding.high { border-left-color: var(--high); }
+  .finding.medium { border-left-color: var(--medium); } .finding.low { border-left-color: var(--low); } .finding.info { border-left-color: var(--info); }
+  .finding header { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .finding dl { display: grid; grid-template-columns: 150px 1fr; gap: 4px 14px; margin: 8px 0 0; }
+  .finding dt { color: var(--muted); font-size: 13px; }
+  .finding dd { margin: 0; }
+  .ai { border: 2px dashed #a78bfa; border-radius: 10px; padding: 4px 18px 14px; background: #faf5ff; }
+  .ai .label { display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 700; color: #6d28d9; text-transform: uppercase; letter-spacing: 0.06em; }
+  pre { white-space: pre-wrap; word-break: break-word; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 4px 0; }
+  footer { margin-top: 56px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+  @media print { main { padding: 0; } h2 { break-after: avoid; } a { color: inherit; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">NetWeave assessment report</div>
+  <h1>{{ report.assessment.name }}</h1>
+  {% if report.assessment.description %}<p class="muted">{{ report.assessment.description }}</p>{% endif %}
+
+  <table class="meta">
+    <tr><td>Assessment id</td><td class="mono">{{ report.assessment.id }}</td></tr>
+    <tr><td>Authorized scope</td><td class="mono">{{ report.assessment.scope | join(", ") }}</td></tr>
+    <tr><td>Generated</td><td>{{ report.generated_at }} (UTC)</td></tr>
+    <tr><td>Tool</td><td>{{ report.tool.name }} {{ report.tool.version }}, report schema {{ report.schema_version }}</td></tr>
+  </table>
+
+  <h2>Summary</h2>
+  <div class="stats">
+    <div class="stat"><b>{{ report.summary.hosts }}</b>targets</div>
+    <div class="stat"><b>{{ report.summary.services }}</b>services</div>
+    <div class="stat"><b>{{ report.summary.findings }}</b>findings</div>
+    <div class="stat"><b>{{ report.summary.evidence_items }}</b>evidence items</div>
+    <div class="stat"><b>{{ report.summary.ai_reviews }}</b>AI reviews</div>
+  </div>
+  <table>
+    <tr>{% for sev in severities %}<th>{{ sev }}</th>{% endfor %}</tr>
+    <tr>{% for sev in severities %}<td>{{ report.summary.findings_by_severity[sev] }}</td>{% endfor %}</tr>
+  </table>
+
+  <h2>Targets and services</h2>
+  {% if not report.targets %}<p class="muted">No targets were discovered.</p>{% endif %}
+  {% for target in report.targets %}
+    <h3 class="mono">{{ target.address }}{% if target.hostname %} ({{ target.hostname }}){% endif %}</h3>
+    <p class="muted">
+      OS: {{ target.os_family }}{% if target.os_name %}, {{ target.os_name }}{% endif %}
+      {% if target.os_source == "nmap" %}(Nmap fingerprint, {{ target.os_accuracy }}% accuracy)
+      {% elif target.os_source == "heuristic" %}(estimated from services, {{ target.os_accuracy }}% confidence)
+      {% else %}(not determined){% endif %}
+    </p>
+    <table>
+      <tr><th>Port</th><th>Service</th><th>Version</th><th>TLS</th><th>Evidence</th></tr>
+      {% for svc in target.services %}
+      <tr>
+        <td class="mono">{{ svc.port }}/{{ svc.protocol }}</td>
+        <td>{{ svc.name }}</td>
+        <td>{{ [svc.product, svc.version, svc.extrainfo] | select | join(" ") }}</td>
+        <td>{{ "yes" if svc.tls else "no" }}</td>
+        <td class="mono">{{ svc.evidence_id or "" }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endfor %}
+
+  <h2>Findings</h2>
+  {% if not report.findings %}<p class="muted">No findings. This means no rule matched the collected evidence, not that the target is secure.</p>{% endif %}
+  {% for f in report.findings %}
+  <section class="finding {{ f.severity }}" id="{{ f.finding_id }}">
+    <header>
+      <span class="sev sev-{{ f.severity }}">{{ f.severity }}</span>
+      <h3>{{ f.title }}</h3>
+      <span class="basis">{{ f.basis }}</span>
+      <span class="muted">confidence {{ f.confidence }}% ({{ f.confidence_label }})</span>
+    </header>
+    <p>{{ f.summary }}</p>
+    <dl>
+      <dt>Target</dt><dd class="mono">{{ f.address }}{% if f.port is not none %}:{{ f.port }}/{{ f.protocol }}{% endif %}</dd>
+      <dt>Why it matters</dt><dd>{{ f.rationale }}</dd>
+      <dt>Remediation</dt><dd>{{ f.remediation }}</dd>
+      <dt>Manual verification</dt><dd>{{ f.verification }}</dd>
+      <dt>False positives</dt><dd>{{ f.false_positives }}</dd>
+      {% if f.mitre %}<dt>MITRE ATT&amp;CK</dt><dd>{% for m in f.mitre %}<a href="{{ m.url }}">{{ m.technique_id }}</a> {{ m.name }}{% if not loop.last %}; {% endif %}{% endfor %}</dd>{% endif %}
+      <dt>Evidence</dt><dd class="mono">{{ f.evidence_ids | join(", ") or "none recorded" }}</dd>
+      <dt>Rule</dt><dd class="mono">{{ f.rule_id }} · {{ f.finding_id }}</dd>
+    </dl>
+  </section>
+  {% endfor %}
+
+  <h2>AI council</h2>
+  {% if not report.ai_council.included %}
+    <p class="muted">No AI council reviews are included in this report.</p>
+  {% else %}
+  <div class="ai">
+    <span class="label">AI generated content</span>
+    <p>{{ report.ai_council.attribution }}</p>
+    {% if report.ai_council.consensus %}
+    <h3>Consensus on findings</h3>
+    <table>
+      <tr><th>Finding</th><th>Reviewers</th><th>Weighted agreement</th><th>Suggested severity</th></tr>
+      {% for c in report.ai_council.consensus %}
+      <tr>
+        <td>{{ finding_titles.get(c.finding_id, c.finding_id) }} <span class="mono muted">{{ c.finding_id }}</span></td>
+        <td>{{ c.reviewers }}</td>
+        <td>{% if c.agreement is not none %}{{ (c.agreement * 100) | round | int }}%{% else %}n/a{% endif %}</td>
+        <td>{{ c.suggested_severity or "n/a" }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+    {% for r in report.ai_council.reviews %}
+      <h3>{{ r.model }} <span class="muted">({{ r.role }}, weight {{ r.weight }}, {{ r.status }})</span></h3>
+      <p class="muted mono">review {{ r.review_id }} · digest {{ r.model_digest or "unknown" }} · {{ r.latency_ms }} ms · prompt sha256 {{ r.prompt_sha256[:16] }} · evidence {{ r.evidence_id }}</p>
+      {% if r.status == "valid" %}
+        <p>{{ r.summary }}</p>
+        {% if r.hypotheses %}
+        <p><b>Hypotheses to verify</b></p>
+        <ul>
+        {% for h in r.hypotheses %}
+          <li><b>{{ h.title }}</b>: {{ h.rationale }}<br><span class="muted">Verify: {{ h.verification }}</span><br><span class="mono muted">cites {{ h.references | join(", ") }}</span></li>
+        {% endfor %}
+        </ul>
+        {% endif %}
+      {% else %}
+        <p class="muted">This review was rejected: {{ r.error }}</p>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h2>Evidence</h2>
+  <table>
+    <tr><th>Id</th><th>Kind</th><th>Description</th><th>SHA 256</th><th>Bytes</th></tr>
+    {% for e in report.evidence %}
+    <tr><td class="mono">{{ e.evidence_id }}</td><td>{{ e.kind }}</td><td>{{ e.description }}</td><td class="mono">{{ e.sha256[:16] }}…</td><td>{{ e.size }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Notes and limitations</h2>
+  <ul>{% for note in report.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+
+  <footer>Generated by NetWeave {{ report.tool.version }} for an authorized assessment. Credentials, tokens and password hashes are redacted from this report.</footer>
+</main>
+</body>
+</html>
